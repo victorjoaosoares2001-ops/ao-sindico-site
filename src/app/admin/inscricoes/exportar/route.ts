@@ -16,7 +16,7 @@ export async function GET(req: Request) {
   if (!user || !can(user.role, "agenda")) return new Response("Não autorizado", { status: 401 });
   const sp = new URL(req.url).searchParams;
   const regs = await db.eventRegistration.findMany({
-    where: registrationWhere({ evento: sp.get("evento"), tipo: sp.get("tipo"), q: sp.get("q") }),
+    where: registrationWhere({ evento: sp.get("evento"), tipo: sp.get("tipo"), q: sp.get("q"), foi: sp.get("foi") }),
     orderBy: { createdAt: "desc" },
     include: { event: { select: { title: true } } },
   });

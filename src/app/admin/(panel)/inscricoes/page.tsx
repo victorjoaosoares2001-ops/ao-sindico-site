@@ -11,7 +11,7 @@ export const metadata = { title: "Inscrições" };
 
 const PER_PAGE = 100;
 
-export default async function RegistrationsPage({ searchParams }: { searchParams: Promise<{ evento?: string; tipo?: string; q?: string; pagina?: string }> }) {
+export default async function RegistrationsPage({ searchParams }: { searchParams: Promise<{ evento?: string; tipo?: string; q?: string; foi?: string; pagina?: string }> }) {
   await requireAdmin("agenda");
   const sp = await searchParams;
   const q = sp.q?.trim();
@@ -26,7 +26,7 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
   const pages = Math.ceil(total / PER_PAGE);
   const qs = (patch: Record<string, string | undefined> = {}) => {
     const p = new URLSearchParams();
-    for (const [k, v] of Object.entries({ evento: sp.evento, tipo: sp.tipo, q, ...patch })) if (v) p.set(k, v);
+    for (const [k, v] of Object.entries({ evento: sp.evento, tipo: sp.tipo, foi: sp.foi, q, ...patch })) if (v) p.set(k, v);
     return p.size ? `?${p}` : "";
   };
 
@@ -35,11 +35,11 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
       <div className="adm-head">
         <div>
           <h1>Inscrições</h1>
-          <p>Toda inscrição feita no site chega aqui na hora. Escolha o evento para imprimir as etiquetas.</p>
+          <p>Toda inscrição feita no site chega aqui na hora. Escolha o evento para imprimir as etiquetas. Para pegar só os participantes, escolha “Quem foi ao evento” (conta quem teve a etiqueta impressa na entrada ou presença marcada).</p>
         </div>
         <div className="adm-head__actions">
           <a href={`/admin/inscricoes/exportar${qs()}`} className="btn btn--ghost">
-            <Icon name="file" /> Exportar inscritos
+            <Icon name="file" /> {sp.foi === "sim" ? "Exportar quem foi" : "Exportar inscritos"}
           </a>
           {sp.evento && (
             <a href={`/admin/inscricoes/etiquetas${qs()}`} target="_blank" rel="noopener" className="btn btn--ghost">
@@ -69,6 +69,11 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
               {r.role}
             </option>
           ))}
+        </select>
+        <select name="foi" className="select" defaultValue={sp.foi ?? ""} aria-label="Presença">
+          <option value="">Inscritos (todos)</option>
+          <option value="sim">Quem foi ao evento</option>
+          <option value="nao">Quem não foi</option>
         </select>
         <button className="btn">
           <Icon name="search" /> Buscar

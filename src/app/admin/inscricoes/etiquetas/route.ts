@@ -13,7 +13,7 @@ export async function GET(req: Request) {
   const id = sp.get("id");
   // em massa só com evento escolhido, para ninguém mandar 3 mil etiquetas para a impressora sem querer
   if (!id && !sp.get("evento")) return new Response("Escolha um evento para imprimir as etiquetas.", { status: 400, headers: { "Content-Type": "text/plain; charset=utf-8" } });
-  const where = id ? { id } : registrationWhere({ evento: sp.get("evento"), tipo: sp.get("tipo"), q: sp.get("q") });
+  const where = id ? { id } : registrationWhere({ evento: sp.get("evento"), tipo: sp.get("tipo"), q: sp.get("q"), foi: sp.get("foi") });
   const regs = await db.eventRegistration.findMany({ where, orderBy: { name: "asc" } });
   await db.eventRegistration.updateMany({ where, data: { labelCount: { increment: 1 } } });
   const labels = regs
