@@ -282,6 +282,7 @@ model Event {
 }
 
 model EventRegistration {
+  emails    RegistrationEmail[]
   id        String   @id @default(cuid())
   eventId   String
   event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
@@ -434,4 +435,23 @@ model Subscriber {
   email     String   @unique
   name      String?
   createdAt DateTime @default(now())
+}
+
+/** Fila de e-mails de inscrição criada direto no banco (fora deste repositório). Mantida aqui só para o deploy não apagá-la. */
+model RegistrationEmail {
+  id             String            @id
+  registrationId String
+  kind           String
+  to             String
+  subject        String
+  text           String
+  replyTo        String?
+  firstAttempt   DateTime?
+  nextAttempt    DateTime          @default(now())
+  acceptedAt     DateTime?
+  review         Boolean           @default(false)
+  registration   EventRegistration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  @@unique([registrationId, kind])
+  @@index([review, acceptedAt, nextAttempt])
 }
