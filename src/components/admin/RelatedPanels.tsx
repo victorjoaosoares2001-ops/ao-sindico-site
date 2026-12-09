@@ -138,9 +138,14 @@ export async function EventRegistrations({ eventId }: { eventId: string }) {
         <div className="panel__title">
           Inscrições ({total}) · presentes: {present}
           {regs.length > 0 && (
-            <a href={`/admin/eventos/${eventId}/inscricoes.csv`} className="btn btn--sm btn--ghost">
-              <Icon name="file" size={15} /> Baixar planilha (CSV)
-            </a>
+            <span style={{ display: "flex", gap: 8 }}>
+              <a href={`/admin/inscricoes/exportar?evento=${eventId}`} className="btn btn--sm btn--ghost">
+                <Icon name="file" size={15} /> Excel
+              </a>
+              <a href={`/admin/inscricoes/exportar?evento=${eventId}&formato=pdf`} target="_blank" rel="noopener" className="btn btn--sm btn--ghost">
+                <Icon name="file" size={15} /> PDF
+              </a>
+            </span>
           )}
         </div>
         <p className="hint" style={{ marginTop: -6, marginBottom: 12 }}>

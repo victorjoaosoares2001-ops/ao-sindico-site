@@ -39,7 +39,10 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
         </div>
         <div className="adm-head__actions">
           <a href={`/admin/inscricoes/exportar${qs()}`} className="btn btn--ghost">
-            <Icon name="file" /> {sp.foi === "sim" ? "Exportar quem foi" : "Exportar inscritos"}
+            <Icon name="file" /> {sp.foi === "sim" ? "Baixar quem foi (Excel)" : "Baixar em Excel"}
+          </a>
+          <a href={`/admin/inscricoes/exportar${qs({ formato: "pdf" })}`} target="_blank" rel="noopener" className="btn btn--ghost">
+            <Icon name="file" /> PDF
           </a>
           {sp.evento && (
             <a href={`/admin/inscricoes/etiquetas${qs()}`} target="_blank" rel="noopener" className="btn btn--ghost">
