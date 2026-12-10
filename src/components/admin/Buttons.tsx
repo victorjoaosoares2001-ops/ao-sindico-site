@@ -34,6 +34,11 @@ export function ConfirmButton({
   );
 }
 
+/** Seletor de filtro: envia o formulário ao escolher, sem precisar clicar em Buscar. */
+export function FilterSelect(props: React.ComponentProps<"select">) {
+  return <select {...props} className="select" onChange={(e) => e.currentTarget.form?.requestSubmit()} />;
+}
+
 export function SubmitButton({ children, className = "btn", pendingText = "Salvando…" }: { children: React.ReactNode; className?: string; pendingText?: string }) {
   const { pending } = useFormStatus();
   return (

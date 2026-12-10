@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { deleteRegistration, toggleAttendance } from "@/admin/actions";
 import { registrationWhere } from "@/admin/registrations";
-import { ConfirmButton } from "@/components/admin/Buttons";
+import { ConfirmButton, FilterSelect } from "@/components/admin/Buttons";
 import { Icon } from "@/components/Icon";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -38,12 +38,13 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
           <p>Toda inscrição feita no site chega aqui na hora. Escolha o evento para imprimir as etiquetas. Para pegar só os participantes, escolha “Quem foi ao evento” (só quem está marcado como “Presente”).</p>
         </div>
         <div className="adm-head__actions">
-          <a href={`/admin/inscricoes/exportar${qs()}`} className="btn btn--ghost">
-            <Icon name="file" /> {sp.foi === "sim" ? "Baixar quem foi (Excel)" : "Baixar em Excel"}
-          </a>
-          <a href={`/admin/inscricoes/exportar${qs({ formato: "pdf" })}`} target="_blank" rel="noopener" className="btn btn--ghost">
-            <Icon name="file" /> PDF
-          </a>
+          {/* botões do formulário de filtros: baixam o que está selecionado na tela, não o que estava na última busca */}
+          <button form="filtros" formAction="/admin/inscricoes/exportar" className="btn btn--ghost">
+            <Icon name="file" /> Baixar em Excel ({total})
+          </button>
+          <button form="filtros" formAction="/admin/inscricoes/exportar" formTarget="_blank" name="formato" value="pdf" className="btn btn--ghost">
+            <Icon name="file" /> Baixar em PDF ({total})
+          </button>
           {sp.evento && (
             <a href={`/admin/inscricoes/etiquetas${qs()}`} target="_blank" rel="noopener" className="btn btn--ghost">
               <Icon name="tag" /> Imprimir etiquetas ({total})
@@ -55,29 +56,29 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
         </div>
       </div>
 
-      <form action="/admin/inscricoes" style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", marginBottom: 14 }}>
+      <form key={qs()} id="filtros" action="/admin/inscricoes" autoComplete="off" style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", marginBottom: 14 }}>
         <input name="q" className="input" placeholder="Nome, e-mail, telefone, condomínio…" defaultValue={q} aria-label="Buscar" />
-        <select name="evento" className="select" defaultValue={sp.evento ?? ""} aria-label="Evento">
+        <FilterSelect name="evento" defaultValue={sp.evento ?? ""} aria-label="Evento">
           <option value="">Todos os eventos</option>
           {events.map((e) => (
             <option key={e.id} value={e.id}>
               {e.title} ({e._count.registrations})
             </option>
           ))}
-        </select>
-        <select name="tipo" className="select" defaultValue={sp.tipo ?? ""} aria-label="Tipo">
+        </FilterSelect>
+        <FilterSelect name="tipo" defaultValue={sp.tipo ?? ""} aria-label="Tipo">
           <option value="">Todos os tipos</option>
           {roles.map((r) => (
             <option key={r.role} value={r.role ?? ""}>
               {r.role}
             </option>
           ))}
-        </select>
-        <select name="foi" className="select" defaultValue={sp.foi ?? ""} aria-label="Presença">
+        </FilterSelect>
+        <FilterSelect name="foi" defaultValue={sp.foi ?? ""} aria-label="Presença">
           <option value="">Inscritos (todos)</option>
           <option value="sim">Quem foi ao evento</option>
           <option value="nao">Quem não foi</option>
-        </select>
+        </FilterSelect>
         <button className="btn">
           <Icon name="search" /> Buscar
         </button>
