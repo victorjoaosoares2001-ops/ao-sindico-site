@@ -254,6 +254,7 @@ export async function toggleAttendance(eventId: string, registrationId: string, 
   await requireAdmin("agenda");
   await db.eventRegistration.update({ where: { id: registrationId }, data: { attended } });
   revalidatePath(`/admin/eventos/${eventId}`);
+  revalidatePath("/admin/inscricoes");
 }
 
 export async function deleteRegistration(eventId: string, registrationId: string) {

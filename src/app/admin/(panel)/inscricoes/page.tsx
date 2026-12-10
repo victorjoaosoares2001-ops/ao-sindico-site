@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { deleteRegistration } from "@/admin/actions";
+import { deleteRegistration, toggleAttendance } from "@/admin/actions";
 import { registrationWhere } from "@/admin/registrations";
 import { ConfirmButton } from "@/components/admin/Buttons";
 import { Icon } from "@/components/Icon";
@@ -35,7 +35,7 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
       <div className="adm-head">
         <div>
           <h1>Inscrições</h1>
-          <p>Toda inscrição feita no site chega aqui na hora. Escolha o evento para imprimir as etiquetas. Para pegar só os participantes, escolha “Quem foi ao evento” (conta quem teve a etiqueta impressa na entrada ou presença marcada).</p>
+          <p>Toda inscrição feita no site chega aqui na hora. Escolha o evento para imprimir as etiquetas. Para pegar só os participantes, escolha “Quem foi ao evento” (só quem está marcado como “Presente”).</p>
         </div>
         <div className="adm-head__actions">
           <a href={`/admin/inscricoes/exportar${qs()}`} className="btn btn--ghost">
@@ -82,6 +82,19 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
           <Icon name="search" /> Buscar
         </button>
       </form>
+      {sp.evento && (
+        <nav className="tabs" style={{ marginBottom: 14, width: "fit-content", maxWidth: "100%" }} aria-label="Atalhos">
+          {[
+            { label: "Síndicos que foram", tipo: "Síndico", foi: "sim" },
+            { label: "Todos que foram", tipo: undefined, foi: "sim" },
+            { label: "Todos os inscritos", tipo: undefined, foi: undefined },
+          ].map(({ label, tipo, foi }) => (
+            <Link key={label} href={`/admin/inscricoes${qs({ tipo, foi, q: undefined })}`} aria-current={!q && (sp.tipo || undefined) === tipo && (sp.foi || undefined) === foi}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+      )}
       <p className="adm-total">
         <strong>{total.toLocaleString("pt-BR")}</strong> {total === 1 ? "registro" : "registros"}
       </p>
@@ -110,6 +123,11 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
                 </div>
               </div>
               <div className="row-actions">
+                <form action={toggleAttendance.bind(null, r.eventId, r.id, !r.attended)}>
+                  <button className="status-toggle" data-on={r.attended}>
+                    <i /> {r.attended ? "Presente" : "Marcar presença"}
+                  </button>
+                </form>
                 <a href={`/admin/inscricoes/etiquetas?id=${r.id}`} target="_blank" rel="noopener" className="icon-btn" title="Gerar etiqueta" aria-label={`Gerar etiqueta de ${r.name}`}>
                   <Icon name="tag" />
                 </a>

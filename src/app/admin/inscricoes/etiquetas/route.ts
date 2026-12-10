@@ -1,6 +1,7 @@
 import { registrationWhere } from "@/admin/registrations";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { formatDate } from "@/lib/format";
 import { can } from "@/lib/permissions";
 
 const h = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -14,8 +15,11 @@ export async function GET(req: Request) {
   // em massa só com evento escolhido, para ninguém mandar 3 mil etiquetas para a impressora sem querer
   if (!id && !sp.get("evento")) return new Response("Escolha um evento para imprimir as etiquetas.", { status: 400, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   const where = id ? { id } : registrationWhere({ evento: sp.get("evento"), tipo: sp.get("tipo"), q: sp.get("q"), foi: sp.get("foi") });
-  const regs = await db.eventRegistration.findMany({ where, orderBy: { name: "asc" } });
-  await db.eventRegistration.updateMany({ where, data: { labelCount: { increment: 1 } } });
+  const regs = await db.eventRegistration.findMany({ where, orderBy: { name: "asc" }, include: { event: { select: { startsAt: true } } } });
+  // etiqueta individual no dia do evento = a pessoa chegou na recepção; em massa ou em outro dia não marca presença
+  // shortcut: evento de vários dias só marca no primeiro, trocar quando Event tiver data de fim
+  const arrived = !!id && !!regs[0]?.event.startsAt && formatDate(regs[0].event.startsAt) === formatDate(new Date());
+  await db.eventRegistration.updateMany({ where, data: { labelCount: { increment: 1 }, ...(arrived ? { attended: true } : {}) } });
   const labels = regs
     .map((r) => `<section class="label"><img src="/legacy/etiqueta-qr.png" alt=""><div><strong>${h(r.name)}</strong><p>${h(r.condo)}</p><p>${h(r.email)}</p><p>${r.phone ? `Telefone : ${h(r.phone)}` : ""}</p></div></section>`)
     .join("");

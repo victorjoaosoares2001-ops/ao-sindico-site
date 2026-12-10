@@ -7,9 +7,8 @@ export function registrationWhere(sp: { evento?: string | null; tipo?: string | 
   return {
     ...(sp.evento ? { eventId: sp.evento } : {}),
     ...(sp.tipo ? { role: { startsWith: sp.tipo } } : {}), // "Síndico" (antigas) também pega "Síndico(a)" (site novo)
-    // "quem foi" = etiqueta impressa na porta ou presença marcada no evento
-    ...(sp.foi === "sim" ? { AND: [{ OR: [{ labelCount: { gt: 0 } }, { attended: true }] }] } : {}),
-    ...(sp.foi === "nao" ? { labelCount: 0, attended: false } : {}),
+    // só a presença conta: labelCount também sobe na impressão em massa, de quem não foi
+    ...(sp.foi === "sim" ? { attended: true } : sp.foi === "nao" ? { attended: false } : {}),
     ...(q ? { OR: [{ name: contains }, { email: contains }, { phone: contains }, { condo: contains }] } : {}),
   };
 }
